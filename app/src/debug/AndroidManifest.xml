@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only: preview the Music face without a Spotify login (adb broadcast). -->
+        <receiver
+            android:name=".music.PreviewMusicReceiver"
+            android:exported="true" />
+    </application>
+</manifest>
