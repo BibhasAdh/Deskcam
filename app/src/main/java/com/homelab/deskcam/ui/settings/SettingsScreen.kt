@@ -130,6 +130,13 @@ private fun ColumnScope.DisplaySection(settings: AppSettings) {
     SwitchRow("Dim at night", settings.dimAtNight, "Minimum brightness from 22:00 to 07:00") { v ->
         update { it.copy(dimAtNight = v) }
     }
+    if (settings.dimAtNight) {
+        SwitchRow(
+            "Do not dim for night mode when connected to PC",
+            settings.noDimWhenPcConnected,
+            "Stay bright while the PC script is linked or a PC is connected over USB",
+        ) { v -> update { it.copy(noDimWhenPcConnected = v) } }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

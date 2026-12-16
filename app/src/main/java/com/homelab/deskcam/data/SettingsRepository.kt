@@ -48,6 +48,7 @@ data class AppSettings(
     // Display
     val aodEnabled: Boolean = true,
     val dimAtNight: Boolean = false,
+    val noDimWhenPcConnected: Boolean = false, // skip night dimming while a PC is linked
     val burnInShift: Boolean = true,
     val orientation: OrientationMode = OrientationMode.LANDSCAPE,
     // Clock
@@ -121,6 +122,7 @@ object SettingsRepository {
         return AppSettings(
             aodEnabled = p.getBoolean("aod", d.aodEnabled),
             dimAtNight = p.getBoolean("dimAtNight", d.dimAtNight),
+            noDimWhenPcConnected = p.getBoolean("noDimWhenPcConnected", d.noDimWhenPcConnected),
             burnInShift = p.getBoolean("burnInShift", d.burnInShift),
             orientation = enumOr(p.getString("orientation", null), d.orientation),
             clockStyle = p.getString("clockStyle", null)
@@ -155,6 +157,7 @@ object SettingsRepository {
         p.edit()
             .putBoolean("aod", s.aodEnabled)
             .putBoolean("dimAtNight", s.dimAtNight)
+            .putBoolean("noDimWhenPcConnected", s.noDimWhenPcConnected)
             .putBoolean("burnInShift", s.burnInShift)
             .putString("orientation", s.orientation.name)
             .putString("clockStyle", s.clockStyle.name)

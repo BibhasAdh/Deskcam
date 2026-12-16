@@ -2,6 +2,7 @@
 
 import android.Manifest
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -65,15 +66,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Night dimming: lower the brightness between 22:00 and 07:00.
-            LaunchedEffect(settings.dimAtNight) {
+            // Night dimming: lower the brightness between 22:00 and 07:00,
+            // optionally not while a PC is connected.
+            LaunchedEffect(settings.dimAtNight, settings.noDimWhenPcConnected) {
                 while (true) {
                     val hour = LocalTime.now().hour
-                    val night = settings.dimAtNight && (hour >= 22 || hour < 7)
-                    window.attributes = window.attributes.apply {
-                        screenBrightness = if (night) 0.02f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    val night = settings.dimAtNight && (hour >= 22 || hour < 7) &&
+                        !(settings.noDimWhenPcConnected && isPcConnected())
+                    val brightness = if (night) 0.02f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    if (window.attributes.screenBrightness != brightness) {
+                        window.attributes = window.attributes.apply { screenBrightness = brightness }
                     }
-                    delay(60_000)
+                    delay(10_000)
                 }
             }
 
@@ -130,6 +134,21 @@ class MainActivity : ComponentActivity() {
             if (enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
             else window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
         }
+    }
+
+    /**
+     * True when the PC now-playing script has checked in recently, or a computer has
+     * set up a USB data connection (charging alone from a wall adapter doesn't count).
+     */
+    private fun isPcConnected(): Boolean {
+        val lastSeen = NowPlayingController.pcLastSeen.value
+        if (lastSeen > 0 && System.currentTimeMillis() - lastSeen < 30_000) return true
+        val usb = runCatching {
+            ContextCompat.registerReceiver(
+                this, null, IntentFilter("android.hardware.usb.action.USB_STATE"), ContextCompat.RECEIVER_EXPORTED,
+            )
+        }.getOrNull()
+        return usb?.getBooleanExtra("configured", false) == true
     }
 
     private fun applyImmersive(immersive: Boolean) {
